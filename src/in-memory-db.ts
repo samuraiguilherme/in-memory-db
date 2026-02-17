@@ -1,23 +1,34 @@
 class InMemoryDb {
-  private data: Record<string, string> = {};
+  private data: Record<string, Array<string | null>> = {};
   
-  set = (key: string, value: string): void => {
+  get = (key: string): string | null => {
     if (this.data[key]) {
-      throw new Error(`${key} already exists.`);
+      return this.data[key][this.data[key].length] ?? null;
+    }
+    return null;
+  };
+  set = (key: string, value: string): void => {
+    if (!this.data[key]) {
+      this.data[key] = [value];
     } else {
-      this.data[key] = value;
+      this.data[key].push(value);
     }
   };
-  get = (key: string): string | null => {
-    return this.data[key] ?? null;
-  }
   delete = (key: string): boolean => {
     if (this.data[key]) {
-      delete this.data[key];
+      const dataKeyLength = this.data[key].length;
+      this.data[key][dataKeyLength] = null;
       return true;
+    } else {
+      return false;
     }
-    return false;
-  }
+  };
+  get_at = (key: string, timestamp: number): string | null => {
+    if (this.data[key]) {
+      return this.data[key][timestamp - 1] ?? null;
+    }
+    return null;
+  };
 }
 
 export default InMemoryDb;
