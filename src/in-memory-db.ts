@@ -1,31 +1,54 @@
+
+import { OriginalData, OriginalDataValue } from './types';
+
 class InMemoryDb {
-  private data: Record<string, Array<string | null>> = {};
-  
-  get = (key: string): string | null => {
-    if (this.data[key]) {
-      return this.data[key][this.data[key].length] ?? null;
+  private static instance: InMemoryDb | undefined = undefined;
+
+  private data: OriginalData = {};
+
+  public static getInstance = (): InMemoryDb => {
+    if (!this.instance) {
+      this.instance = new InMemoryDb();
+    }
+    return this.instance;
+  };
+
+  public static getData = (): OriginalData => {
+    return InMemoryDb.getInstance().data;
+  };
+
+  public static has = (key: string): boolean => {
+    return Object(InMemoryDb.getData()).hasOwnProperty(key);
+  };
+
+  public static get = (key: string): OriginalDataValue | null => {
+    if (InMemoryDb.has(key)) {
+      return this.instance!.data[key] ?? null;
     }
     return null;
   };
-  set = (key: string, value: string): void => {
-    if (!this.data[key]) {
-      this.data[key] = [value];
+
+  public static set = (key: string, value: string): void => {
+    if (!InMemoryDb.has(key)) {
+      this.instance!.data[key] = [value];
     } else {
-      this.data[key].push(value);
+      this.instance!.data[key]!.push(value);
     }
   };
-  delete = (key: string): boolean => {
-    if (this.data[key]) {
-      const dataKeyLength = this.data[key].length;
-      this.data[key][dataKeyLength] = null;
+
+  public static delete = (key: string): boolean => {
+    if (this.instance!.data[key]) {
+      const dataKeyLength = this.instance!.data[key].length;
+      this.instance!.data[key][dataKeyLength] = null;
       return true;
     } else {
       return false;
     }
   };
-  get_at = (key: string, timestamp: number): string | null => {
-    if (this.data[key]) {
-      return this.data[key][timestamp - 1] ?? null;
+
+  public static get_at = (key: string, timestamp: number): string | null => {
+    if (this.instance!.data[key]) {
+      return this.instance!.data[key][timestamp - 1] ?? null;
     }
     return null;
   };
