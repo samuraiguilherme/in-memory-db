@@ -21,11 +21,11 @@ class InMemoryDb {
     return Object(InMemoryDb.getData()).hasOwnProperty(key);
   };
 
-  public static get = (key: string): OriginalDataValue | null => {
+  public static get = (key: string): OriginalDataValue | undefined => {
     if (InMemoryDb.has(key)) {
-      return this.instance!.data[key] ?? null;
+      return this.instance!.data[key] ?? undefined;
     }
-    return null;
+    return undefined;
   };
 
   public static set = (key: string, value: string): void => {
@@ -39,10 +39,16 @@ class InMemoryDb {
   public static delete = (key: string): boolean => {
     if (this.instance!.data[key]) {
       const dataKeyLength = this.instance!.data[key].length;
-      this.instance!.data[key][dataKeyLength] = null;
+      this.instance!.data[key][dataKeyLength - 1] = null;
       return true;
     } else {
       return false;
+    }
+  };
+
+  public static clear = (): void => {
+    if (this.instance) {
+      this.instance.data = {};
     }
   };
 
